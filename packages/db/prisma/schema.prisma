@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Ticket status enum
+// PENDING: awaiting AI processing
+// READY: AI triage complete, agent can edit and resolve
+// RESOLVED: closed by agent
+// FAILED: AI processing failed after retries; manager can requeue
+enum TicketStatus {
+  PENDING
+  READY
+  RESOLVED
+  FAILED
+}
+
+// Ticket category enum
+enum TicketCategory {
+  BILLING
+  TECHNICAL
+  FEATURE_REQUEST
+}
+
+// Urgency level enum
+enum UrgencyLevel {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+// Ticket model with AI-generated fields
+model Ticket {
+  id          String          @id @default(cuid())
+  title       String
+  description String?
+  status      TicketStatus    @default(PENDING)
+  
+  // AI-generated categorization
+  category    TicketCategory?
+  
+  // AI-generated scores
+  sentiment   Int?            @db.SmallInt // 1-10 scale
+  urgency     UrgencyLevel?
+  
+  // AI-generated draft response
+  draftResponse String?       @db.Text
+  
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([category])
+  @@index([urgency])
+}

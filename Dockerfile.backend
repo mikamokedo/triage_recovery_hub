@@ -1,0 +1,28 @@
+FROM node:20-alpine
+
+# Setup pnpm
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+RUN corepack enable
+
+WORKDIR /app
+
+# Copy entire repository
+COPY . .
+
+# Install dependencies
+RUN pnpm install
+
+# Generate Prisma Client
+RUN pnpm --filter @triage/db db:generate
+
+# Build DB Package
+RUN pnpm --filter @triage/db build
+
+# Build API (and worker, via tsc)
+RUN pnpm --filter @triage/api build
+
+EXPOSE 3001
+
+# Default command (overridden in docker-compose)
+CMD ["node", "apps/api/dist/server.js"]

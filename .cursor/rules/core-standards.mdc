@@ -1,0 +1,60 @@
+description: Core fullstack (Next.js + Express + TypeScript) standards
+alwaysApply: true
+---
+
+# Project Rules (Always Apply)
+
+## General
+- Use **TypeScript strictly** across backend and frontend.
+- Prefer **explicit types**; avoid `any` (use `unknown` + narrowing when needed).
+- Do **not invent APIs or libraries**; stick to what’s documented and installed.
+- If a requirement is unclear, **capture assumptions in comments** or TODOs.
+- Keep changes **small and focused**; avoid drive-by refactors.
+- Prefer **clarity over cleverness**; code should be easy to read and maintain.
+- No dead code, commented-out blocks, or unused exports.
+
+## Backend (Node.js + Express)
+- Use **Express + TypeScript** with proper request/response typing.
+- Do **NOT** block HTTP requests with long‑running tasks.
+- Offload background work to **BullMQ workers** (or equivalent job queue).
+- Always handle **errors, retries, and backoff** explicitly for background jobs.
+- Validate **all external input**, including:
+  - HTTP request params, query, body.
+  - Environment variables.
+  - AI output before using it downstream.
+- Centralize error handling where possible (e.g. Express error middleware).
+
+## Database (Prisma)
+- Use **Prisma** for all DB access (no raw SQL unless explicitly justified).
+- Model **enums explicitly** instead of using free‑text fields for constrained values.
+- Use **explicit transactions** for multi-step operations that must be atomic.
+- Keep Prisma models and migrations in sync with business rules.
+
+## AI Usage
+- AI responses must be **valid JSON** when JSON is expected.
+- Always **validate AI output with Zod** (or equivalent schema validation).
+- Never trust AI output blindly; treat it as **untrusted external input**.
+- On invalid AI responses:
+  - Log safely (no secrets or sensitive data).
+  - Fail gracefully or attempt a bounded retry with safeguards.
+
+## Frontend (Next.js + React)
+- Use **Next.js server-safe patterns** (e.g. no browser-only APIs in server components).
+- Handle **loading, empty, and error** states for all data fetching.
+- Keep components **simple, focused, and readable**; extract reusable logic into hooks.
+- Prefer **server components** where possible; use client components only when needed.
+- Avoid heavy work on the main thread; offload to APIs or background jobs.
+
+## Code Quality & Testing
+- New features and bug fixes should include **tests** when practical.
+- Test **public behavior**, not implementation details.
+- Use descriptive test names: `should <do something> when <condition>`.
+- Avoid flaky tests: no real network, time, or non-deterministic behavior.
+- Prefer **small, composable functions** and cohesive modules.
+- Leave `TODO` comments where explicit human review or follow-up is required.
+
+## Security & Safety
+- Never commit **secrets** (tokens, keys, `.env` contents) to the repo.
+- Avoid logging **sensitive data** (passwords, tokens, PII).
+- Sanitize and validate **all untrusted input** (HTTP, DB, AI, third-party APIs).
+- Favor secure defaults; fail closed rather than open when unsure.
