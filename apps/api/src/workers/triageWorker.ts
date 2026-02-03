@@ -8,7 +8,7 @@ config({ path: resolve(process.cwd(), "../..", ".env") });
 import { Worker, Job } from "bullmq";
 import { ticketService } from "../services/ticket.service";
 import { processWithAI } from "../services/triageAI.service";
-import { MAX_ATTEMPTS } from "../utils/constants/worker";
+import { CONCURRENCY, MAX_ATTEMPTS } from "../utils/constants/worker";
 import { connection } from "../queues";
 
 // Job payload type
@@ -21,8 +21,6 @@ export const triageWorker = new Worker<TriageJobData>(
   "triage",
   async (job: Job<TriageJobData>) => {
     const { ticketId } = job.data;
-    console.log(`Processing ticket ${ticketId} (job ${job.id})`);
-
     try {
       // 1. Get the ticket from database
       const ticket = await ticketService.findById(ticketId);
@@ -49,7 +47,7 @@ export const triageWorker = new Worker<TriageJobData>(
   },
   {
     connection,
-    concurrency: 5,
+    concurrency: CONCURRENCY,
   },
 );
 

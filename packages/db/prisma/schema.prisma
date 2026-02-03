@@ -8,10 +8,6 @@ datasource db {
 }
 
 // Ticket status enum
-// PENDING: awaiting AI processing
-// READY: AI triage complete, agent can edit and resolve
-// RESOLVED: closed by agent
-// FAILED: AI processing failed after retries; manager can requeue
 enum TicketStatus {
   PENDING
   READY

@@ -32,7 +32,7 @@ export default function HomePage() {
   // Initial fetch and polling
   useEffect(() => {
     fetchTickets(page, filters);
-    const interval = setInterval(() => fetchTickets(page, filters), 10000);
+    const interval = setInterval(() => fetchTickets(page, filters), 5000);
     return () => clearInterval(interval);
   }, [page, filters]);
 

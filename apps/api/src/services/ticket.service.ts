@@ -3,6 +3,8 @@ import { triageQueue } from "../queues";
 import { CreateTicketInput, UpdateTicketInput } from "../schemas/ticket.schema";
 import { DEFAULT_PAGE, DEFAULT_LIMIT } from "../utils/constants";
 import { MAX_ATTEMPTS } from "../utils/constants/worker";
+import { PaginationOptions, PaginatedResult } from "../interfaces/pagination";
+import { NotFoundError, InvalidStateError } from "../middleware/errorHandler";
 
 // Result type for AI triage processing
 export type TriageResult = {
@@ -12,22 +14,6 @@ export type TriageResult = {
   draftResponse: string;
 };
 
-// Custom error for not found
-export class NotFoundError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "NotFoundError";
-  }
-}
-
-// Custom error for invalid state (e.g. requeue non-FAILED ticket)
-export class InvalidStateError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "InvalidStateError";
-  }
-}
-
 // Filter options
 export type TicketFilterOptions = {
   search?: string;
@@ -35,24 +21,6 @@ export type TicketFilterOptions = {
   status?: TicketStatus;
   urgency?: UrgencyLevel;
   sentiment?: number;
-};
-
-// Pagination options and result
-export type PaginationOptions = {
-  page: number;
-  limit: number;
-} & TicketFilterOptions;
-
-export type PaginatedResult<T> = {
-  items: T[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-    hasNext: boolean;
-    hasPrev: boolean;
-  };
 };
 
 export const ticketService = {
@@ -72,9 +40,10 @@ export const ticketService = {
       "process-ticket",
       { ticketId: ticket.id },
       {
+        delay: 6000,
         attempts: MAX_ATTEMPTS,
         backoff: {
-          type: "exponential",
+          type: "fixed",
           delay: 2000,
         },
       },
@@ -87,7 +56,7 @@ export const ticketService = {
    * Get tickets with pagination and filtering, ordered by creation date (newest first)
    */
   async findAll(
-    options: PaginationOptions = { page: DEFAULT_PAGE, limit: DEFAULT_LIMIT },
+    options: PaginationOptions<TicketFilterOptions> = { page: DEFAULT_PAGE, limit: DEFAULT_LIMIT },
   ): Promise<PaginatedResult<Ticket>> {
     const { page, limit, search, category, status, urgency, sentiment } = options;
     const skip = (page - 1) * limit;
