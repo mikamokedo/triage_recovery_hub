@@ -46,25 +46,6 @@ pnpm db:push
 pnpm dev
 ```
 
-### Development
-
-Run in separate terminals:
-
-```bash
-# Terminal 1: API server
-pnpm --filter @triage/api dev
-
-# Terminal 2: Triage worker (processes tickets with AI)
-pnpm --filter @triage/api worker
-
-# Terminal 3: Frontend
-pnpm --filter @triage/web dev
-```
-
-- **Frontend**: http://localhost:3000
-- **API**: http://localhost:3001
-- **API Health**: http://localhost:3001/health
-
 ### Database
 
 ```bash
@@ -139,12 +120,6 @@ See [docs/architecture.md](./docs/architecture.md) for detailed architecture ove
 - **Type Safety**: End-to-end TypeScript from database to frontend.
 - **Clean Architecture**: Separation of concerns (API, Workers, Services).
 
-## Submission
-
-### Video Walkthrough
-
-[Link to Loom Video] <!-- TODO: Add your video link here -->
-
 ### Architecture
 
 See [docs/architecture.md](./docs/architecture.md) for a detailed explanation of:
@@ -164,6 +139,7 @@ The easiest way to run the entire stack (Database, API, Worker, Frontend) is wit
     # Add your OPENAI_API_KEY to the .env file
     ```
 3.  **Run**:
+
     ```bash
     docker compose up --build
     ```
@@ -186,9 +162,18 @@ The easiest way to run the entire stack (Database, API, Worker, Frontend) is wit
    ```bash
    cp .env.example .env
    # Add your environment variables to .env file
+
    ```
 
-3. **Start All Services**
+3. **Migrate database**
+
+   ```bash
+   pnpm --filter @triage/db db:push
+   ```
+
+   This for first init databas4
+
+4. **Start All Services**
    ```bash
    pnpm dev
    ```
